@@ -28,23 +28,14 @@ public class Cliente {
         if (nombre == null || nombre.trim().isEmpty() || apellido == null || apellido.trim().isEmpty()) {
             throw new IllegalArgumentException("El nombre y apellido no pueden estar vacíos.");
         }
-        // Validar que no contengan números
+        
         if (nombre.matches(".*\\d.*") || apellido.matches(".*\\d.*")) {
             throw new IllegalArgumentException("El nombre y apellido no pueden contener números.");
         }
     }
-
-    // Getters
-    public String getNombreCompleto() { 
-        return nombre + " " + apellido; 
-    }
-    public String getMail() { 
-        return mail; 
-    }
-    public String getTelefono() {
-        return telefono; 
-    }
-    public String getDireccion() {
-        return direccion; 
-    }
+    
+    public String getNombreCompleto(){return nombre + " " + apellido;}
+    public String getMail(){return mail;}
+    public String getTelefono(){return telefono;}
+    public String getDireccion(){return direccion; }
 }

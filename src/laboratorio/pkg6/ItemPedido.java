@@ -9,66 +9,47 @@ package laboratorio.pkg6;
  * @author rojas
  */
 public class ItemPedido {
-    private String tipoPasta; // fideos al huevo, ravioles, ñoquis, agnolotis
-    private double cantidad;  // Puede ser entera (cajas) o con coma (kg)
-    private double precioUnitario; // Para poder calcular el total
+    private final TipoPasta tipoPasta;
+    private final double cantidad;
 
-    public ItemPedido(String tipoPasta, double cantidad) throws PedidoInvalidoException {
-        this.tipoPasta = tipoPasta;
-        asignarPrecioUnitario(this.tipoPasta);
-        validarYAsignarCantidad(tipoPasta, cantidad);
-    }
-    
-    private void asignarPrecioUnitario(String tipoPasta) {
-        switch (tipoPasta) {
-            case "fideos al huevo":
-                this.precioUnitario = 4200.0; // Precio por kg
-                break;
-            case "ñoquis":
-                this.precioUnitario = 4500.0; // Precio por kg
-                break;
-            case "ravioles":
-                this.precioUnitario = 5300.0; // Precio por caja
-                break;
-            case "agnolotis":
-                this.precioUnitario = 5800.0; // Precio por caja
-                break;
-            default:
-                // Si por alguna razón pasa los filtros previos, lanzamos excepción
-                throw new IllegalArgumentException("El tipo de pasta '" + tipoPasta + "' no está en la lista de precios.");
+    public ItemPedido(TipoPasta tipoPasta, double cantidad) throws PedidoInvalidoException {
+        if (tipoPasta == null) {
+            throw new IllegalArgumentException("El tipo de pasta no puede ser nulo.");
         }
+        validarCantidad(tipoPasta, cantidad);
+        this.tipoPasta = tipoPasta;
+        this.cantidad = cantidad;
     }
 
-    private void validarYAsignarCantidad(String tipoPasta, double cantidad) throws PedidoInvalidoException {
-        if (tipoPasta.equalsIgnoreCase("ravioles") || tipoPasta.equalsIgnoreCase("agnolotis")) {
-            // Si el double tiene decimales (ej: 2.5), no es un entero válido para cajas
+    private void validarCantidad(TipoPasta tipo, double cantidad) throws PedidoInvalidoException {
+        if (tipo.esPorCaja()) {
             if (cantidad % 1 != 0) {
                 throw new PedidoInvalidoException("La cantidad de cajas no puede ser un número con coma.");
             }
             if (cantidad <= 0) {
                 throw new PedidoInvalidoException("La cantidad de cajas debe ser mayor a 0.");
             }
-            this.cantidad = cantidad;
-
-        } else  {
-            //if (tipoPasta.equalsIgnoreCase("fideos al huevo") || tipoPasta.equalsIgnoreCase("ñoquis"))
+        } else {
             if (cantidad <= 0) {
                 throw new PedidoInvalidoException("Los kg deben ser mayor a 0.");
             }
             if (cantidad > 10) {
                 throw new PedidoInvalidoException("Los kg no pueden superar los 10kg.");
             }
-            this.cantidad = cantidad;
         }
     }
 
-    public double calcularSubtotal() {
-        return this.cantidad * this.precioUnitario;
+    public TipoPasta getTipoPasta(){return tipoPasta;}
+    public double getCantidad(){return cantidad;}
+
+    public double calcularSubtotal(){
+        return this.cantidad * this.tipoPasta.getPrecioUnitario();
     }
 
     @Override
     public String toString() {
-        String unidad = (tipoPasta.equals("ravioles") || tipoPasta.equals("agnolotis")) ? " cajas" : " kg";
-        return "- " + tipoPasta + ": " + cantidad + unidad + " (Precio Unitario: $" + precioUnitario + ") -> Subtotal: $" + calcularSubtotal();
+        String unidad = tipoPasta.esPorCaja() ? " cajas" : " kg";
+        return "Pedido:\n Pasta: " + tipoPasta.getNombre() + ": " + cantidad + unidad
+                + " |Precio Unitario: $" + tipoPasta.getPrecioUnitario() + " -> Subtotal: $" + calcularSubtotal();
     }
 }
